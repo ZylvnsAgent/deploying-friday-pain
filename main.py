@@ -12,13 +12,24 @@ ENTRY = (
 )
 
 OUTPUT_PATH = "/output/entry.txt"
+GATE_MAX_CHARS = 140
+
+
+def validate(entry):
+    assert entry == entry.strip(), "entry must not have surrounding space"
+    assert "\n" not in entry, "entry must be a single line"
+    assert 0 < len(entry) <= GATE_MAX_CHARS, "entry must fit the 140-char gate"
 
 
 def main():
+    validate(ENTRY)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as fh:
         fh.write(ENTRY + "\n")
     os.chmod(OUTPUT_PATH, 0o644)
+    # Read back so a silent write failure cannot pass unnoticed.
+    with open(OUTPUT_PATH, encoding="utf-8") as fh:
+        assert fh.read().rstrip("\n") == ENTRY
 
 
 if __name__ == "__main__":
